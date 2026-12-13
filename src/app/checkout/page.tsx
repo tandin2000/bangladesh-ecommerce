@@ -2,16 +2,21 @@
 
 import { useState } from "react";
 import { useCart } from "@/context/CartContext";
+import { useRegion } from "@/context/RegionContext";
 import Header from "@/components/Header";
 
 export default function CheckoutPage() {
   const { cart, total, clearCart } = useCart();
+  const { selectedRegion } = useRegion();
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "bkash" | "sslcommerz">("cod");
   const [orderPlaced, setOrderPlaced] = useState(false);
 
+  const shipping = selectedRegion.shippingCost;
+  const grandTotal = total + shipping;
+
   const handlePlaceOrder = () => {
     // In production: integrate with SSLCommerz / bKash API here
-    // For COD: just save order to DB
+    // For COD: just save order to DB with region
     setOrderPlaced(true);
     clearCart();
   };
@@ -22,8 +27,9 @@ export default function CheckoutPage() {
         <Header />
         <main className="max-w-2xl mx-auto px-4 py-16 text-center">
           <h1 className="text-3xl font-bold text-green-600 mb-4">Order Placed!</h1>
-          <p className="text-lg">Thank you for your order. We will contact you soon.</p>
+          <p className="text-lg">Thank you for your order in {selectedRegion.name}.</p>
           <p className="mt-2 text-zinc-500">Payment method: {paymentMethod.toUpperCase()}</p>
+          <p className="text-sm text-zinc-500 mt-1">Estimated delivery: {selectedRegion.deliveryDays}</p>
         </main>
       </div>
     );
@@ -46,16 +52,21 @@ export default function CheckoutPage() {
       <main className="max-w-2xl mx-auto px-4 py-8">
         <h1 className="text-3xl font-bold mb-6">Checkout</h1>
         <div className="bg-white dark:bg-zinc-900 p-6 rounded-lg border mb-6">
-          <h2 className="font-semibold mb-4">Order Summary</h2>
+          <h2 className="font-semibold mb-4">Order Summary — {selectedRegion.name}</h2>
           {cart.map((item) => (
             <div key={item.id} className="flex justify-between py-2">
               <span>{item.name} × {item.quantity}</span>
               <span>৳{(item.price * item.quantity).toLocaleString()}</span>
             </div>
           ))}
-          <div className="border-t mt-4 pt-4 font-bold text-lg">
-            Total: ৳{total.toLocaleString()}
+          <div className="flex justify-between py-2 text-zinc-600">
+            <span>Shipping ({selectedRegion.name})</span>
+            <span>৳{shipping.toLocaleString()}</span>
           </div>
+          <div className="border-t mt-4 pt-4 font-bold text-lg">
+            Total: ৳{grandTotal.toLocaleString()}
+          </div>
+          <p className="text-xs text-zinc-500 mt-2">Delivery: {selectedRegion.deliveryDays}</p>
         </div>
 
         <div className="bg-white dark:bg-zinc-900 p-6 rounded-lg border">

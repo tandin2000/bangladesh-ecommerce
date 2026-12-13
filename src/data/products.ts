@@ -6,6 +6,7 @@ export interface Product {
   image: string;
   category: string;
   stock: number;
+  availableIn: string[]; // region ids, or ["all"] for nationwide
 }
 
 export const products: Product[] = [
@@ -17,6 +18,7 @@ export const products: Product[] = [
     image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=400",
     category: "Clothing",
     stock: 15,
+    availableIn: ["all"],
   },
   {
     id: "2",
@@ -26,15 +28,17 @@ export const products: Product[] = [
     image: "https://images.unsplash.com/photo-1582735689369-4fe89db7114c?w=400",
     category: "Home",
     stock: 8,
+    availableIn: ["dhaka", "rajshahi", "khulna"],
   },
   {
     id: "3",
     name: "Hilsa Fish Curry Kit",
-    description: "Premium ingredients kit for authentic Ilish maach curry.",
+    description: "Premium ingredients kit for authentic Ilish maach curry. Best fresh in coastal regions.",
     price: 1200,
     image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400",
     category: "Food",
     stock: 25,
+    availableIn: ["dhaka", "chittagong", "barisal"],
   },
   {
     id: "4",
@@ -44,6 +48,7 @@ export const products: Product[] = [
     image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400",
     category: "Handicrafts",
     stock: 12,
+    availableIn: ["rajshahi", "dhaka"],
   },
   {
     id: "5",
@@ -53,6 +58,7 @@ export const products: Product[] = [
     image: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=400",
     category: "Clothing",
     stock: 30,
+    availableIn: ["all"],
   },
   {
     id: "6",
@@ -62,5 +68,12 @@ export const products: Product[] = [
     image: "https://images.unsplash.com/photo-1544816155-12df9643f363?w=400",
     category: "Accessories",
     stock: 50,
+    availableIn: ["all"],
   },
 ];
+
+export function getProductsForRegion(regionId: string) {
+  return products.filter(
+    (p) => p.availableIn.includes("all") || p.availableIn.includes(regionId)
+  );
+}

@@ -1,8 +1,14 @@
-import { products } from "@/data/products";
+"use client";
+
+import { getProductsForRegion } from "@/data/products";
 import ProductCard from "@/components/ProductCard";
 import Header from "@/components/Header";
+import { useRegion } from "@/context/RegionContext";
 
 export default function Home() {
+  const { selectedRegion } = useRegion();
+  const regionProducts = getProductsForRegion(selectedRegion.id);
+
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-black">
       <Header />
@@ -12,20 +18,31 @@ export default function Home() {
             Bangladesh Online Store
           </h1>
           <p className="text-lg text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto">
-            Discover authentic Bangladeshi products — from traditional sarees and handicrafts to local delicacies. Shop with Cash on Delivery, bKash, or SSLCommerz.
+            Shopping in <strong>{selectedRegion.name}</strong> ({selectedRegion.nameBn}). 
+            Delivery: {selectedRegion.deliveryDays} · Shipping from ৳{selectedRegion.shippingCost}
+          </p>
+          <p className="text-sm text-zinc-500 mt-2">
+            Products available in your selected region only. Change region above to see different items.
           </p>
         </section>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {regionProducts.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-zinc-500">No products currently available in {selectedRegion.name}. Try another region.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {regionProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
       </main>
 
       <footer className="border-t border-zinc-200 dark:border-zinc-800 py-8 text-center text-zinc-500">
         <p>© 2026 Bangladesh Ecommerce. Built with Next.js for the local market.</p>
         <p className="text-sm mt-2">Payments: Cash on Delivery · bKash · Nagad · SSLCommerz</p>
+        <p className="text-sm mt-1">Regional launch: Products & shipping tailored per division.</p>
       </footer>
     </div>
   );

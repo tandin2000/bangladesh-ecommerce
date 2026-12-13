@@ -1,6 +1,6 @@
-# Bangladesh Ecommerce Starter
+# Bangladesh Ecommerce Starter (Regional Launch)
 
-Modern, production-ready e-commerce starter tailored for the Bangladesh market.
+Modern, production-ready e-commerce starter tailored for the Bangladesh market with **per-region product launch**.
 
 ## Tech Stack
 
@@ -13,15 +13,17 @@ Modern, production-ready e-commerce starter tailored for the Bangladesh market.
 | **Payments** | SSLCommerz + bKash + Cash on Delivery | Covers ~95% of Bangladeshi online shoppers |
 | **Hosting** | Vercel (frontend) + Railway / Supabase / Neon (DB) | Zero-config deploy, free tiers available |
 | **Currency** | BDT (৳) | Local pricing |
-| **Shipping** | District-based + COD | Inside/outside Dhaka rates, Pathao/Steadfast ready |
+| **Regions** | 8 Divisions with region-specific products & shipping | Launch products only where you have inventory/logistics |
 
 ## Features (Current)
 
-- Product catalog with sample Bangladeshi products (sarees, handicrafts, food, etc.)
-- Shopping cart (client-side)
-- Checkout with payment method selection (COD / bKash / SSLCommerz)
-- Responsive design
-- Currency in Bangladeshi Taka
+- **Regional product launch**: Select division (Dhaka, Chittagong, Rajshahi, etc.) — only products available in that region are shown.
+- Region-specific shipping costs and estimated delivery times.
+- Product catalog with sample Bangladeshi products (some nationwide, some regional).
+- Shopping cart (client-side).
+- Checkout with payment method selection (COD / bKash / SSLCommerz) + shipping.
+- Responsive design.
+- Currency in Bangladeshi Taka.
 
 ## Getting Started
 
@@ -30,7 +32,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). Use the region dropdown in the header to switch divisions and see different product availability.
 
 ## Next Steps for Production
 
@@ -39,7 +41,7 @@ Open [http://localhost:3000](http://localhost:3000).
    npm install prisma @prisma/client
    npx prisma init
    ```
-   Define Product, Order, User models.
+   Define Product, Order, User models. Store `availableIn` as array of region IDs.
 
 2. **Payments**
    - Register for [SSLCommerz](https://sslcommerz.com) sandbox (store ID + password).
@@ -48,25 +50,25 @@ Open [http://localhost:3000](http://localhost:3000).
 
 3. **Auth & Orders**
    - Add user accounts so customers can track orders.
-   - Store orders in the database.
+   - Store orders with selected region.
 
 4. **Logistics**
-   - Add district/thana selection.
-   - Integrate Pathao, Steadfast, or RedX courier APIs.
+   - Expand to full 64 districts + upazilas (use packages like `bangladesh-geojson`).
+   - Integrate Pathao, Steadfast, or RedX courier APIs with zone-based rates.
+   - Soft-launch per region before expanding nationwide.
 
 5. **Deploy**
-   - Push to GitHub (already done).
    - Connect to Vercel for instant deployment.
    - Add environment variables for payment keys.
 
 ## Bangladesh-Specific Tips
 
+- Launch region-by-region to manage inventory, returns, and courier partnerships.
 - Mobile-first design (majority of traffic is mobile).
 - Support Bangla language (i18n) for higher conversion.
 - Show "Cash on Delivery" prominently.
-- Use local product images and descriptions.
-- Handle delivery zones: Inside Dhaka vs Outside Dhaka vs Remote areas.
+- Handle delivery zones carefully: Inside Dhaka is cheap/fast; remote areas cost more and take longer.
 
 ---
 
-Built for the Bangladesh market with ❤️ using Next.js.
+Built for the Bangladesh market with ❤️ using Next.js. Regional launch ready.
