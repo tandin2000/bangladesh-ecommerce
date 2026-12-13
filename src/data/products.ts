@@ -6,7 +6,7 @@ export interface Product {
   image: string;
   category: string;
   stock: number;
-  availableIn: string[]; // region ids, or ["all"] for nationwide
+  availableIn: string[]; // "all", region ids, or city ids
 }
 
 export const products: Product[] = [
@@ -33,12 +33,12 @@ export const products: Product[] = [
   {
     id: "3",
     name: "Hilsa Fish Curry Kit",
-    description: "Premium ingredients kit for authentic Ilish maach curry. Best fresh in coastal regions.",
+    description: "Premium ingredients kit for authentic Ilish maach curry. Best fresh in coastal cities.",
     price: 1200,
     image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400",
     category: "Food",
     stock: 25,
-    availableIn: ["dhaka", "chittagong", "barisal"],
+    availableIn: ["dhaka-city", "chittagong-city", "barisal-city"],
   },
   {
     id: "4",
@@ -48,7 +48,7 @@ export const products: Product[] = [
     image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400",
     category: "Handicrafts",
     stock: 12,
-    availableIn: ["rajshahi", "dhaka"],
+    availableIn: ["rajshahi-city", "dhaka-city"],
   },
   {
     id: "5",
@@ -72,8 +72,11 @@ export const products: Product[] = [
   },
 ];
 
-export function getProductsForRegion(regionId: string) {
+export function getProductsForLocation(regionId: string, cityId: string) {
   return products.filter(
-    (p) => p.availableIn.includes("all") || p.availableIn.includes(regionId)
+    (p) =>
+      p.availableIn.includes("all") ||
+      p.availableIn.includes(regionId) ||
+      p.availableIn.includes(cityId)
   );
 }
