@@ -1,6 +1,6 @@
-# Bangladesh Ecommerce Starter (Regional Launch)
+# Bangladesh Ecommerce Starter (City + Region Launch)
 
-Modern, production-ready e-commerce starter tailored for the Bangladesh market with **per-region product launch**.
+Modern, production-ready e-commerce starter tailored for the Bangladesh market with **per-city and per-region product launch**.
 
 ## Tech Stack
 
@@ -13,15 +13,15 @@ Modern, production-ready e-commerce starter tailored for the Bangladesh market w
 | **Payments** | SSLCommerz + bKash + Cash on Delivery | Covers ~95% of Bangladeshi online shoppers |
 | **Hosting** | Vercel (frontend) + Railway / Supabase / Neon (DB) | Zero-config deploy, free tiers available |
 | **Currency** | BDT (৳) | Local pricing |
-| **Regions** | 8 Divisions with region-specific products & shipping | Launch products only where you have inventory/logistics |
+| **Locations** | 8 Divisions + major cities with city-specific products & shipping | Launch products only where you have inventory/logistics |
 
 ## Features (Current)
 
-- **Regional product launch**: Select division (Dhaka, Chittagong, Rajshahi, etc.) — only products available in that region are shown.
-- Region-specific shipping costs and estimated delivery times.
-- Product catalog with sample Bangladeshi products (some nationwide, some regional).
+- **City + Region product launch**: Select division, then city (Dhaka City, Gazipur, Chittagong City, etc.) — only products available in that city or its region are shown.
+- City-specific shipping costs and estimated delivery times.
+- Product catalog with sample Bangladeshi products (some nationwide, some regional, some city-only).
 - Shopping cart (client-side).
-- Checkout with payment method selection (COD / bKash / SSLCommerz) + shipping.
+- Checkout with payment method selection (COD / bKash / SSLCommerz) + city-based shipping.
 - Responsive design.
 - Currency in Bangladeshi Taka.
 
@@ -32,7 +32,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Use the region dropdown in the header to switch divisions and see different product availability.
+Open [http://localhost:3000](http://localhost:3000). Use the Region and City dropdowns in the header to switch locations and see different product availability.
 
 ## Next Steps for Production
 
@@ -41,7 +41,7 @@ Open [http://localhost:3000](http://localhost:3000). Use the region dropdown in 
    npm install prisma @prisma/client
    npx prisma init
    ```
-   Define Product, Order, User models. Store `availableIn` as array of region IDs.
+   Define Product, Order, User models. Store `availableIn` as array of region/city IDs.
 
 2. **Payments**
    - Register for [SSLCommerz](https://sslcommerz.com) sandbox (store ID + password).
@@ -50,12 +50,12 @@ Open [http://localhost:3000](http://localhost:3000). Use the region dropdown in 
 
 3. **Auth & Orders**
    - Add user accounts so customers can track orders.
-   - Store orders with selected region.
+   - Store orders with selected city and region.
 
 4. **Logistics**
    - Expand to full 64 districts + upazilas (use packages like `bangladesh-geojson`).
    - Integrate Pathao, Steadfast, or RedX courier APIs with zone-based rates.
-   - Soft-launch per region before expanding nationwide.
+   - Soft-launch per city or region before expanding nationwide.
 
 5. **Deploy**
    - Connect to Vercel for instant deployment.
@@ -63,12 +63,12 @@ Open [http://localhost:3000](http://localhost:3000). Use the region dropdown in 
 
 ## Bangladesh-Specific Tips
 
-- Launch region-by-region to manage inventory, returns, and courier partnerships.
+- Launch city-by-city or region-by-region to manage inventory, returns, and courier partnerships.
 - Mobile-first design (majority of traffic is mobile).
 - Support Bangla language (i18n) for higher conversion.
 - Show "Cash on Delivery" prominently.
-- Handle delivery zones carefully: Inside Dhaka is cheap/fast; remote areas cost more and take longer.
+- Handle delivery zones carefully: Inside major cities is cheap/fast; remote areas cost more and take longer.
 
 ---
 
-Built for the Bangladesh market with ❤️ using Next.js. Regional launch ready.
+Built for the Bangladesh market with ❤️ using Next.js. City & regional launch ready.
