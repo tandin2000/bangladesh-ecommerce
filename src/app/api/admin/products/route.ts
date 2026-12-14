@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { getProducts, saveProducts } from "@/lib/products";
+import {
+  getProducts,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+} from "@/lib/products";
 import { Product } from "@/data/products";
 
 async function isAuthenticated() {
@@ -12,7 +17,8 @@ export async function GET() {
   if (!(await isAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  return NextResponse.json(getProducts());
+  const products = await getProducts();
+  return NextResponse.json(products);
 }
 
 export async function POST(request: Request) {
@@ -21,22 +27,17 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const products = getProducts();
 
-  const newProduct: Product = {
-    id: Date.now().toString(),
+  const newProduct = await createProduct({
     name: body.name || "New Product",
     description: body.description || "",
     basePrice: Number(body.basePrice) || 0,
-    cityPrices: body.cityPrices || {},
+    cityPrices: body.cityPrices || undefined,
     image: body.image || "",
     category: body.category || "Other",
     stock: Number(body.stock) || 0,
     availableIn: body.availableIn || ["all"],
-  };
-
-  products.push(newProduct);
-  saveProducts(products);
+  });
 
   return NextResponse.json(newProduct);
 }
@@ -47,17 +48,26 @@ export async function PUT(request: Request) {
   }
 
   const body = await request.json();
-  const products = getProducts();
-  const index = products.findIndex((p) => p.id === body.id);
+  if (!body.id) {
+    return NextResponse.json({ error: "ID required" }, { status: 400 });
+  }
 
-  if (index === -1) {
+  const updated = await updateProduct(body.id, {
+    name: body.name,
+    description: body.description,
+    basePrice: body.basePrice !== undefined ? Number(body.basePrice) : undefined,
+    cityPrices: body.cityPrices,
+    image: body.image,
+    category: body.category,
+    stock: body.stock !== undefined ? Number(body.stock) : undefined,
+    availableIn: body.availableIn,
+  });
+
+  if (!updated) {
     return NextResponse.json({ error: "Product not found" }, { status: 404 });
   }
 
-  products[index] = { ...products[index], ...body, basePrice: Number(body.basePrice), stock: Number(body.stock) };
-  saveProducts(products);
-
-  return NextResponse.json(products[index]);
+  return NextResponse.json(updated);
 }
 
 export async function DELETE(request: Request) {
@@ -72,8 +82,10 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "ID required" }, { status: 400 });
   }
 
-  const products = getProducts().filter((p) => p.id !== id);
-  saveProducts(products);
+  const success = await deleteProduct(id);
+  if (!success) {
+    return NextResponse.json({ error: "Product not found" }, { status: 404 });
+  }
 
   return NextResponse.json({ success: true });
 }
