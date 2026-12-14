@@ -65,6 +65,7 @@ export default function CheckoutPage() {
             Total: ৳{grandTotal.toLocaleString()}
           </div>
           <p className="text-xs text-zinc-500 mt-2">Delivery: {selectedCity.deliveryDays}</p>
+          <p className="text-xs text-zinc-500 mt-1">Prices locked at time of adding to cart for your city.</p>
         </div>
 
         <div className="bg-white dark:bg-zinc-900 p-6 rounded-lg border">

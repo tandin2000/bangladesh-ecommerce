@@ -1,11 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { Product } from "@/data/products";
+import { Product, getPriceForCity } from "@/data/products";
 import { useCart } from "@/context/CartContext";
+import { useRegion } from "@/context/RegionContext";
 
 export default function ProductCard({ product }: { product: Product }) {
   const { addToCart } = useCart();
+  const { selectedCity } = useRegion();
+  const price = getPriceForCity(product, selectedCity.id);
 
   return (
     <div className="bg-white dark:bg-zinc-900 rounded-xl shadow-sm border border-zinc-200 dark:border-zinc-800 overflow-hidden hover:shadow-md transition-shadow">
@@ -30,10 +33,10 @@ export default function ProductCard({ product }: { product: Product }) {
         </p>
         <div className="flex items-center justify-between mt-4">
           <span className="text-xl font-bold text-zinc-900 dark:text-white">
-            ৳{product.price.toLocaleString()}
+            ৳{price.toLocaleString()}
           </span>
           <button
-            onClick={() => addToCart(product)}
+            onClick={() => addToCart(product, selectedCity.id)}
             className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
           >
             Add to Cart

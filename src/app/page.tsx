@@ -22,7 +22,7 @@ export default function Home() {
             Delivery: {selectedCity.deliveryDays} · Shipping ৳{selectedCity.shippingCost}
           </p>
           <p className="text-sm text-zinc-500 mt-2">
-            Products available in your selected city/region only. Change location above to see different items.
+            Prices and availability are tailored to your selected city. Change location above to see different prices.
           </p>
         </section>
 
@@ -42,7 +42,7 @@ export default function Home() {
       <footer className="border-t border-zinc-200 dark:border-zinc-800 py-8 text-center text-zinc-500">
         <p>© 2026 Bangladesh Ecommerce. Built with Next.js for the local market.</p>
         <p className="text-sm mt-2">Payments: Cash on Delivery · bKash · Nagad · SSLCommerz</p>
-        <p className="text-sm mt-1">City & region launch: Products & shipping tailored per city.</p>
+        <p className="text-sm mt-1">City-specific pricing, availability & shipping.</p>
       </footer>
     </div>
   );
