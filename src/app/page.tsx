@@ -1,13 +1,31 @@
 "use client";
 
-import { getProductsForLocation } from "@/data/products";
+import { useEffect, useState } from "react";
+import { filterProductsForLocation, Product } from "@/data/products";
 import ProductCard from "@/components/ProductCard";
 import Header from "@/components/Header";
 import { useRegion } from "@/context/RegionContext";
 
 export default function Home() {
   const { selectedRegion, selectedCity } = useRegion();
-  const locationProducts = getProductsForLocation(selectedRegion.id, selectedCity.id);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/products")
+      .then((r) => r.json())
+      .then((data) => {
+        setProducts(data);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, []);
+
+  const locationProducts = filterProductsForLocation(
+    products,
+    selectedRegion.id,
+    selectedCity.id
+  );
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-black">
@@ -26,7 +44,9 @@ export default function Home() {
           </p>
         </section>
 
-        {locationProducts.length === 0 ? (
+        {loading ? (
+          <div className="text-center py-12 text-zinc-500">Loading products...</div>
+        ) : locationProducts.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-zinc-500">No products currently available in {selectedCity.name}. Try another city.</p>
           </div>
