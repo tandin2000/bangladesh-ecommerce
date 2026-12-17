@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "BD Shop — Bangladesh E-commerce (Regional)",
-  description: "Modern online store for Bangladesh with regional product launch, Cash on Delivery, bKash, and SSLCommerz.",
+  title: "BD Shop | Authentic Bangladeshi Products",
+  description: "Shop traditional and modern Bangladeshi products with delivery across the country. Cash on Delivery, bKash, and secure payments.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -25,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-zinc-50 dark:bg-black text-zinc-900 dark:text-zinc-100">
         <RegionProvider>
           <CartProvider>{children}</CartProvider>
         </RegionProvider>
