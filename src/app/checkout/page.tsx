@@ -108,18 +108,18 @@ export default function CheckoutPage() {
           <div className="space-y-2 text-sm">
             {cart.map((item) => (
               <div key={item.id} className="flex justify-between">
-                <span className="text-zinc-600">{item.name} \u00d7 {item.quantity}</span>
-                <span>\u09f3{(item.price * item.quantity).toLocaleString()}</span>
+                <span className="text-zinc-600">{item.name} × {item.quantity}</span>
+                <span>৳{(item.price * item.quantity).toLocaleString()}</span>
               </div>
             ))}
           </div>
           <div className="flex justify-between py-3 mt-3 text-sm text-zinc-500 border-t border-zinc-100 dark:border-zinc-800">
             <span>Shipping to {selectedCity.name}</span>
-            <span>\u09f3{shipping.toLocaleString()}</span>
+            <span>৳{shipping.toLocaleString()}</span>
           </div>
           <div className="flex justify-between pt-3 font-semibold text-lg border-t border-zinc-100 dark:border-zinc-800">
             <span>Total</span>
-            <span>\u09f3{grandTotal.toLocaleString()}</span>
+            <span>৳{grandTotal.toLocaleString()}</span>
           </div>
           <p className="text-xs text-zinc-400 mt-2">Estimated delivery: {selectedCity.deliveryDays}</p>
         </div>
