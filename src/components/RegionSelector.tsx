@@ -1,10 +1,13 @@
 "use client";
 
 import { useRegion } from "@/context/RegionContext";
-import { regions } from "@/data/regions";
 
 export default function RegionSelector() {
-  const { selectedRegion, selectedCity, setSelectedRegion, setSelectedCity } = useRegion();
+  const { regions, selectedRegion, selectedCity, setSelectedRegion, setSelectedCity, loading } = useRegion();
+
+  if (loading || !selectedRegion || !selectedCity) {
+    return <span className="text-sm text-zinc-500">Loading...</span>;
+  }
 
   return (
     <div className="flex items-center gap-2 flex-wrap">
