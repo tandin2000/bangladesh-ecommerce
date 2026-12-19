@@ -3,6 +3,7 @@ import { Product } from "@/data/products";
 
 export async function getProducts(): Promise<Product[]> {
   const products = await prisma.product.findMany({
+    include: { category: true },
     orderBy: { createdAt: "desc" },
   });
   return products.map((p) => ({
@@ -13,7 +14,10 @@ export async function getProducts(): Promise<Product[]> {
 }
 
 export async function getProductById(id: string): Promise<Product | null> {
-  const p = await prisma.product.findUnique({ where: { id } });
+  const p = await prisma.product.findUnique({
+    where: { id },
+    include: { category: true },
+  });
   if (!p) return null;
   return {
     ...p,
@@ -22,7 +26,7 @@ export async function getProductById(id: string): Promise<Product | null> {
   };
 }
 
-export async function createProduct(data: Omit<Product, "id"> & { id?: string }): Promise<Product> {
+export async function createProduct(data: Omit<Product, "id" | "category"> & { id?: string }): Promise<Product> {
   const p = await prisma.product.create({
     data: {
       id: data.id,
@@ -32,10 +36,11 @@ export async function createProduct(data: Omit<Product, "id"> & { id?: string })
       basePrice: data.basePrice,
       cityPrices: data.cityPrices ?? undefined,
       image: data.image,
-      category: data.category,
+      categoryId: data.categoryId,
       stock: data.stock,
       availableIn: data.availableIn,
     },
+    include: { category: true },
   });
   return {
     ...p,
@@ -44,7 +49,7 @@ export async function createProduct(data: Omit<Product, "id"> & { id?: string })
   };
 }
 
-export async function updateProduct(id: string, data: Partial<Product>): Promise<Product | null> {
+export async function updateProduct(id: string, data: Partial<Omit<Product, "category">>): Promise<Product | null> {
   try {
     const p = await prisma.product.update({
       where: { id },
@@ -55,10 +60,11 @@ export async function updateProduct(id: string, data: Partial<Product>): Promise
         basePrice: data.basePrice,
         cityPrices: data.cityPrices,
         image: data.image,
-        category: data.category,
+        categoryId: data.categoryId,
         stock: data.stock,
         availableIn: data.availableIn,
       },
+      include: { category: true },
     });
     return {
       ...p,
