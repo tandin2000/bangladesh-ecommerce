@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-const seedData = [
+const seedRegions = [
   {
     name: "Dhaka",
     nameBn: "\u09a2\u09be\u0995\u09be",
@@ -26,30 +26,126 @@ const seedData = [
       { name: "Sylhet City", nameBn: "\u09b8\u09bf\u09b2\u09c7\u099f \u09b6\u09b9\u09b0", shippingCost: 120, deliveryDays: "3-4 days" },
     ],
   },
+  {
+    name: "Rajshahi",
+    nameBn: "\u09b0\u09be\u099c\u09b6\u09be\u09b9\u09c0",
+    cities: [
+      { name: "Rajshahi City", nameBn: "\u09b0\u09be\u099c\u09b6\u09be\u09b9\u09c0 \u09b6\u09b9\u09b0", shippingCost: 120, deliveryDays: "3-4 days" },
+    ],
+  },
+];
+
+const seedProducts = [
+  {
+    name: "Jamdani Saree",
+    localName: "\u099c\u09be\u09ae\u09a6\u09be\u09a8\u09bf \u09b6\u09be\u09a1\u09bc\u09bf",
+    description: "Handwoven traditional Jamdani saree from Dhaka. Lightweight cotton with intricate floral motifs.",
+    basePrice: 4500,
+    cityPrices: { "dhaka-city": 4200 },
+    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800",
+    category: "Clothing",
+    stock: 25,
+    availableIn: ["all"],
+  },
+  {
+    name: "Nakshi Kantha",
+    localName: "\u09a8\u0995\u09b6\u09bf \u0995\u09be\u09a8\u09cd\u09a5\u09be",
+    description: "Embroidered quilt with traditional rural motifs. Perfect as a throw or wall hanging.",
+    basePrice: 2800,
+    image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=800",
+    category: "Home",
+    stock: 18,
+    availableIn: ["all"],
+  },
+  {
+    name: "Hilsa Fish (Ilish)",
+    localName: "\u0987\u09b2\u09bf\u09b6",
+    description: "Fresh Padma river Hilsa, cleaned and packed. Seasonal availability.",
+    basePrice: 1200,
+    image: "https://images.unsplash.com/photo-1534043464124-3be32fe000c9?w=800",
+    category: "Food",
+    stock: 40,
+    availableIn: ["all"],
+  },
+  {
+    name: "Terracotta Pottery",
+    localName: "\u09ae\u09be\u099f\u09bf\u09b0 \u09aa\u09be\u09a4\u09cd\u09b0",
+    description: "Handmade terracotta vase from traditional potters of Rajshahi.",
+    basePrice: 850,
+    image: "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=800",
+    category: "Crafts",
+    stock: 32,
+    availableIn: ["all"],
+  },
+  {
+    name: "Khadi Cotton Kurta",
+    localName: "\u0996\u09be\u09a6\u09bf \u0995\u09c1\u09b0\u09cd\u09a4\u09be",
+    description: "Soft handspun khadi cotton kurta. Comfortable for everyday wear.",
+    basePrice: 1650,
+    image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=800",
+    category: "Clothing",
+    stock: 50,
+    availableIn: ["all"],
+  },
+  {
+    name: "Date Palm Jaggery",
+    localName: "\u0996\u09c7\u099c\u09c1\u09b0 \u0997\u09c1\u09a1\u09bc",
+    description: "Pure date palm jaggery from Faridpur. Natural sweetener with rich caramel notes.",
+    basePrice: 350,
+    image: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=800",
+    category: "Food",
+    stock: 100,
+    availableIn: ["all"],
+  },
 ];
 
 export async function POST() {
-  const existing = await prisma.region.count();
-  if (existing > 0) {
-    return NextResponse.json({ message: "Already seeded", count: existing });
-  }
+  const results: string[] = [];
 
-  for (const r of seedData) {
-    await prisma.region.create({
-      data: {
-        name: r.name,
-        nameBn: r.nameBn,
-        cities: {
-          create: r.cities.map((c) => ({
-            name: c.name,
-            nameBn: c.nameBn,
-            shippingCost: c.shippingCost,
-            deliveryDays: c.deliveryDays,
-          })),
+  const regionCount = await prisma.region.count();
+  if (regionCount === 0) {
+    for (const r of seedRegions) {
+      await prisma.region.create({
+        data: {
+          name: r.name,
+          nameBn: r.nameBn,
+          cities: {
+            create: r.cities.map((c) => ({
+              name: c.name,
+              nameBn: c.nameBn,
+              shippingCost: c.shippingCost,
+              deliveryDays: c.deliveryDays,
+            })),
+          },
         },
-      },
-    });
+      });
+    }
+    results.push(`Created ${seedRegions.length} regions with cities`);
+  } else {
+    results.push(`Regions already exist (${regionCount})`);
   }
 
-  return NextResponse.json({ message: "Seeded successfully" });
+  const productCount = await prisma.product.count();
+  if (productCount === 0) {
+    for (const p of seedProducts) {
+      await prisma.product.create({
+        data: {
+          name: p.name,
+          localName: p.localName,
+          description: p.description,
+          basePrice: p.basePrice,
+          cityPrices: p.cityPrices || undefined,
+          image: p.image,
+          category: p.category,
+          stock: p.stock,
+          availableIn: p.availableIn,
+        },
+      });
+    }
+    results.push(`Created ${seedProducts.length} products`);
+  } else {
+    results.push(`Products already exist (${productCount})`);
+  }
+
+  return NextResponse.json({ message: "Seed complete", details: results });
 }
