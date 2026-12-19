@@ -40,7 +40,7 @@ export default function Home() {
           </p>
           {selectedCity && selectedRegion && (
             <p className="mt-6 text-green-200 text-sm">
-              Shipping to {selectedCity.name}, {selectedRegion.name} \u00b7 {selectedCity.deliveryDays} \u00b7 from \u09f3{selectedCity.shippingCost}
+              Shipping to {selectedCity.name}, {selectedRegion.name} · {selectedCity.deliveryDays} · from ৳{selectedCity.shippingCost}
             </p>
           )}
         </div>
@@ -90,7 +90,7 @@ export default function Home() {
               <span className="text-lg font-semibold text-green-700 dark:text-green-400">BD Shop</span>
               <p className="text-sm text-zinc-500 mt-0.5">Authentic products from Bangladesh</p>
             </div>
-            <p className="text-sm text-zinc-500">\u00a9 2026 BD Shop</p>
+            <p className="text-sm text-zinc-500">© 2026 BD Shop</p>
           </div>
         </div>
       </footer>
