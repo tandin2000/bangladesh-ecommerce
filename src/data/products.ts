@@ -1,6 +1,7 @@
 export interface Product {
   id: string;
   name: string;
+  localName?: string | null;
   description: string;
   basePrice: number;
   cityPrices?: Record<string, number>;
@@ -25,4 +26,11 @@ export function filterProductsForLocation(
       p.availableIn.includes(regionId) ||
       p.availableIn.includes(cityId)
   );
+}
+
+export function displayName(product: Product): string {
+  if (product.localName) {
+    return `${product.localName} (${product.name})`;
+  }
+  return product.name;
 }
