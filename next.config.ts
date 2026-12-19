@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Trigger redeploy
 };
 
 export default nextConfig;
