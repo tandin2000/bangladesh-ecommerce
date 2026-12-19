@@ -31,12 +31,12 @@ export default function CartPage() {
                   <div>
                     <h3 className="font-medium">{item.name}</h3>
                     <p className="text-zinc-500 text-sm mt-0.5">
-                      \u09f3{item.price.toLocaleString()} \u00d7 {item.quantity}
+                      ৳{item.price.toLocaleString()} × {item.quantity}
                     </p>
                   </div>
                   <div className="flex items-center gap-4">
                     <span className="font-semibold">
-                      \u09f3{(item.price * item.quantity).toLocaleString()}
+                      ৳{(item.price * item.quantity).toLocaleString()}
                     </span>
                     <button
                       onClick={() => removeFromCart(item.id)}
@@ -50,7 +50,7 @@ export default function CartPage() {
             </div>
 
             <div className="mt-6 bg-white dark:bg-zinc-900 p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row justify-between items-center gap-4">
-              <span className="text-xl font-semibold">Total: \u09f3{total.toLocaleString()}</span>
+              <span className="text-xl font-semibold">Total: ৳{total.toLocaleString()}</span>
               <div className="flex gap-3">
                 <button
                   onClick={clearCart}
