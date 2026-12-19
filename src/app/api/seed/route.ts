@@ -1,6 +1,66 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
+async function ensureTables() {
+  await prisma.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS "Region" (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      "nameBn" TEXT NOT NULL,
+      "createdAt" TIMESTAMP NOT NULL DEFAULT NOW(),
+      "updatedAt" TIMESTAMP NOT NULL DEFAULT NOW()
+    );
+  `);
+
+  await prisma.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS "City" (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      "nameBn" TEXT NOT NULL,
+      "shippingCost" DOUBLE PRECISION NOT NULL DEFAULT 50,
+      "deliveryDays" TEXT NOT NULL DEFAULT '2-3 days',
+      "regionId" TEXT NOT NULL REFERENCES "Region"(id) ON DELETE CASCADE,
+      "createdAt" TIMESTAMP NOT NULL DEFAULT NOW(),
+      "updatedAt" TIMESTAMP NOT NULL DEFAULT NOW()
+    );
+  `);
+
+  await prisma.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS "Product" (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      "localName" TEXT,
+      description TEXT NOT NULL,
+      "basePrice" DOUBLE PRECISION NOT NULL,
+      "cityPrices" JSONB,
+      image TEXT NOT NULL,
+      category TEXT NOT NULL,
+      stock INTEGER NOT NULL DEFAULT 0,
+      "availableIn" JSONB NOT NULL,
+      "createdAt" TIMESTAMP NOT NULL DEFAULT NOW(),
+      "updatedAt" TIMESTAMP NOT NULL DEFAULT NOW()
+    );
+  `);
+
+  await prisma.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS "Order" (
+      id TEXT PRIMARY KEY,
+      items JSONB NOT NULL,
+      total DOUBLE PRECISION NOT NULL,
+      "cityId" TEXT,
+      "cityName" TEXT,
+      status TEXT NOT NULL DEFAULT 'pending',
+      "createdAt" TIMESTAMP NOT NULL DEFAULT NOW(),
+      "updatedAt" TIMESTAMP NOT NULL DEFAULT NOW()
+    );
+  `);
+
+  // Add localName column if Product existed without it
+  await prisma.$executeRawUnsafe(`
+    ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "localName" TEXT;
+  `);
+}
+
 const seedRegions = [
   {
     name: "Dhaka",
@@ -41,7 +101,6 @@ const seedProducts = [
     localName: "\u099c\u09be\u09ae\u09a6\u09be\u09a8\u09bf \u09b6\u09be\u09a1\u09bc\u09bf",
     description: "Handwoven traditional Jamdani saree from Dhaka. Lightweight cotton with intricate floral motifs.",
     basePrice: 4500,
-    cityPrices: { "dhaka-city": 4200 },
     image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800",
     category: "Clothing",
     stock: 25,
@@ -99,8 +158,15 @@ const seedProducts = [
   },
 ];
 
+function cuid() {
+  return "c" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+}
+
 export async function POST() {
   const results: string[] = [];
+
+  await ensureTables();
+  results.push("Tables ensured");
 
   const regionCount = await prisma.region.count();
   if (regionCount === 0) {
@@ -134,7 +200,6 @@ export async function POST() {
           localName: p.localName,
           description: p.description,
           basePrice: p.basePrice,
-          cityPrices: p.cityPrices || undefined,
           image: p.image,
           category: p.category,
           stock: p.stock,
