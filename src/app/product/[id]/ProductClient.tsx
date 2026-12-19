@@ -86,7 +86,7 @@ export default function ProductClient({ id }: { id: string }) {
 
           <div>
             <span className="text-xs font-medium text-green-600 uppercase tracking-wide">
-              {product.category}
+              {product.category?.name || ""}
             </span>
             <h1 className="text-3xl font-semibold mt-2">{displayName(product)}</h1>
             <p className="text-zinc-600 dark:text-zinc-400 mt-4 leading-relaxed">
