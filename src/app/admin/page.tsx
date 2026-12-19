@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Product } from "@/data/products";
+import { regions, Region, City } from "@/data/regions";
 
 export default function AdminDashboard() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -15,9 +16,9 @@ export default function AdminDashboard() {
     image: "",
     category: "",
     stock: "",
-    availableIn: "all",
-    cityPrices: "{}",
   });
+  const [availableIn, setAvailableIn] = useState<string[]>(["all"]);
+  const [cityPrices, setCityPrices] = useState<{ cityId: string; price: string }[]>([]);
   const router = useRouter();
 
   useEffect(() => {
@@ -55,19 +56,46 @@ export default function AdminDashboard() {
       image: "",
       category: "",
       stock: "",
-      availableIn: "all",
-      cityPrices: "{}",
     });
+    setAvailableIn(["all"]);
+    setCityPrices([]);
+  };
+
+  const toggleAvailable = (id: string) => {
+    setAvailableIn((prev) => {
+      if (id === "all") {
+        return prev.includes("all") ? [] : ["all"];
+      }
+      const withoutAll = prev.filter((x) => x !== "all");
+      if (withoutAll.includes(id)) {
+        return withoutAll.filter((x) => x !== id);
+      }
+      return [...withoutAll, id];
+    });
+  };
+
+  const addCityPrice = () => {
+    setCityPrices([...cityPrices, { cityId: "dhaka-city", price: "" }]);
+  };
+
+  const updateCityPrice = (index: number, field: "cityId" | "price", value: string) => {
+    const updated = [...cityPrices];
+    updated[index] = { ...updated[index], [field]: value };
+    setCityPrices(updated);
+  };
+
+  const removeCityPrice = (index: number) => {
+    setCityPrices(cityPrices.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    let cityPrices = {};
-    try {
-      cityPrices = JSON.parse(form.cityPrices || "{}");
-    } catch {
-      alert("Invalid JSON for city prices");
-      return;
+
+    const pricesObj: Record<string, number> = {};
+    for (const cp of cityPrices) {
+      if (cp.cityId && cp.price) {
+        pricesObj[cp.cityId] = Number(cp.price);
+      }
     }
 
     const payload = {
@@ -77,8 +105,8 @@ export default function AdminDashboard() {
       image: form.image,
       category: form.category,
       stock: Number(form.stock),
-      availableIn: form.availableIn.split(",").map((s) => s.trim()).filter(Boolean),
-      cityPrices,
+      availableIn: availableIn.length ? availableIn : ["all"],
+      cityPrices: pricesObj,
     };
 
     const method = editing ? "PUT" : "POST";
@@ -107,9 +135,15 @@ export default function AdminDashboard() {
       image: product.image,
       category: product.category,
       stock: String(product.stock),
-      availableIn: product.availableIn.join(", "),
-      cityPrices: JSON.stringify(product.cityPrices || {}, null, 2),
     });
+    setAvailableIn(product.availableIn || ["all"]);
+    const prices = product.cityPrices || {};
+    setCityPrices(
+      Object.entries(prices).map(([cityId, price]) => ({
+        cityId,
+        price: String(price),
+      }))
+    );
   };
 
   const handleDelete = async (id: string) => {
@@ -121,6 +155,9 @@ export default function AdminDashboard() {
   if (loading) {
     return <div className="p-8 text-center">Loading...</div>;
   }
+
+  const allCities: { city: City; region: Region }[] = [];
+  regions.forEach((r) => r.cities.forEach((c) => allCities.push({ city: c, region: r })));
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-black">
@@ -138,7 +175,7 @@ export default function AdminDashboard() {
             <h2 className="text-lg font-semibold mb-4">
               {editing ? "Edit Product" : "Add New Product"}
             </h2>
-            <form onSubmit={handleSubmit} className="space-y-3">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <input
                 placeholder="Name"
                 value={form.name}
@@ -180,20 +217,96 @@ export default function AdminDashboard() {
                 onChange={(e) => setForm({ ...form, stock: e.target.value })}
                 className="w-full px-3 py-2 border rounded dark:bg-zinc-800 dark:border-zinc-700"
               />
-              <input
-                placeholder="Available in (comma separated: all, dhaka, dhaka-city, ...)"
-                value={form.availableIn}
-                onChange={(e) => setForm({ ...form, availableIn: e.target.value })}
-                className="w-full px-3 py-2 border rounded dark:bg-zinc-800 dark:border-zinc-700"
-              />
-              <textarea
-                placeholder='City prices JSON e.g. {"dhaka-city": 4200}'
-                value={form.cityPrices}
-                onChange={(e) => setForm({ ...form, cityPrices: e.target.value })}
-                className="w-full px-3 py-2 border rounded dark:bg-zinc-800 dark:border-zinc-700 font-mono text-sm"
-                rows={3}
-              />
-              <div className="flex gap-2">
+
+              {/* Availability */}
+              <div>
+                <label className="block text-sm font-medium mb-2">Available in</label>
+                <div className="space-y-2 max-h-48 overflow-y-auto border rounded p-3 dark:border-zinc-700">
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={availableIn.includes("all")}
+                      onChange={() => toggleAvailable("all")}
+                    />
+                    <span className="font-medium">All locations</span>
+                  </label>
+                  {regions.map((region) => (
+                    <div key={region.id} className="ml-1">
+                      <label className="flex items-center gap-2 font-medium">
+                        <input
+                          type="checkbox"
+                          checked={availableIn.includes(region.id)}
+                          onChange={() => toggleAvailable(region.id)}
+                        />
+                        {region.name} (whole region)
+                      </label>
+                      <div className="ml-6 space-y-1 mt-1">
+                        {region.cities.map((city) => (
+                          <label key={city.id} className="flex items-center gap-2 text-sm">
+                            <input
+                              type="checkbox"
+                              checked={availableIn.includes(city.id)}
+                              onChange={() => toggleAvailable(city.id)}
+                            />
+                            {city.name}
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs text-zinc-500 mt-1">
+                  Select where this product is available. "All locations" overrides everything.
+                </p>
+              </div>
+
+              {/* City-specific prices */}
+              <div>
+                <label className="block text-sm font-medium mb-2">City-specific prices (optional)</label>
+                <p className="text-xs text-zinc-500 mb-2">
+                  Override the base price for specific cities. Leave empty to use base price everywhere.
+                </p>
+                <div className="space-y-2">
+                  {cityPrices.map((cp, i) => (
+                    <div key={i} className="flex gap-2 items-center">
+                      <select
+                        value={cp.cityId}
+                        onChange={(e) => updateCityPrice(i, "cityId", e.target.value)}
+                        className="flex-1 px-2 py-2 border rounded dark:bg-zinc-800 dark:border-zinc-700 text-sm"
+                      >
+                        {allCities.map(({ city, region }) => (
+                          <option key={city.id} value={city.id}>
+                            {city.name} ({region.name})
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="number"
+                        placeholder="Price"
+                        value={cp.price}
+                        onChange={(e) => updateCityPrice(i, "price", e.target.value)}
+                        className="w-28 px-2 py-2 border rounded dark:bg-zinc-800 dark:border-zinc-700"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeCityPrice(i)}
+                        className="text-red-600 text-sm px-2"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={addCityPrice}
+                  className="mt-2 text-sm text-green-600 hover:underline"
+                >
+                  + Add city price
+                </button>
+              </div>
+
+              <div className="flex gap-2 pt-2">
                 <button
                   type="submit"
                   className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded"
