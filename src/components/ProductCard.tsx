@@ -52,7 +52,7 @@ export default function ProductCard({ product }: { product: Product }) {
         </p>
         <div className="flex items-center justify-between mt-5 pt-4 border-t border-zinc-100 dark:border-zinc-800">
           <span className="text-xl font-bold text-zinc-900 dark:text-white">
-            \u09f3{price.toLocaleString()}
+            ৳{price.toLocaleString()}
           </span>
           <button
             onClick={() => addToCart(product, selectedCity.id)}
