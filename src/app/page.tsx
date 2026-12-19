@@ -88,7 +88,7 @@ export default function Home() {
             </div>
             <div className="text-sm text-zinc-500 text-center md:text-right">
               <p>Cash on Delivery · bKash · Cards & more</p>
-              <p className="mt-1">© {new Date().getFullYear()} BD Shop. All rights reserved.</p>
+              <p className="mt-1">© 2026 BD Shop. All rights reserved.</p>
             </div>
           </div>
         </div>
