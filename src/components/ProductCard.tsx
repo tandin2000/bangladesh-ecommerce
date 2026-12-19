@@ -1,68 +1,68 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { Product, getPriceForCity, displayName } from "@/data/products";
-import { useCart } from "@/context/CartContext";
-import { useRegion } from "@/context/RegionContext";
 
-export default function ProductCard({ product }: { product: Product }) {
-  const { addToCart } = useCart();
-  const { selectedCity } = useRegion();
+export type ProductCardProduct = {
+  id: string;
+  name: string;
+  localName?: string | null;
+  description: string;
+  basePrice: number;
+  cityPrices?: Record<string, number> | null;
+  image: string;
+  stock: number;
+  category?: { name: string };
+};
 
-  if (!selectedCity) return null;
+function priceFor(product: ProductCardProduct, cityId: string | null) {
+  if (cityId && product.cityPrices && product.cityPrices[cityId] != null) return product.cityPrices[cityId];
+  return product.basePrice;
+}
 
-  const price = getPriceForCity(product, selectedCity.id);
-  const title = displayName(product);
+export default function ProductCard({ product, cityId = null, compact = false, onAdd, adding = false } : {
+  product: ProductCardProduct;
+  cityId?: string | null;
+  compact?: boolean;
+  onAdd?: () => void;
+  adding?: boolean;
+}) {
+  const price = priceFor(product, cityId);
+  const out = product.stock <= 0;
 
-  return (
-    <div className="group bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden hover:shadow-xl transition-all duration-300">
-      <Link href={`/product/${product.id}`}>
-        <div className="relative aspect-[4/3] w-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-          {product.image ? (
-            <Image
-              src={product.image}
-              alt={product.name}
-              fill
-              className="object-cover group-hover:scale-105 transition-transform duration-500"
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center text-zinc-400">No image</div>
-          )}
-          {product.stock < 5 && product.stock > 0 && (
-            <span className="absolute top-3 left-3 bg-amber-500 text-white text-xs font-medium px-2 py-1 rounded">Low stock</span>
-          )}
-          {product.stock === 0 && (
-            <span className="absolute top-3 left-3 bg-red-500 text-white text-xs font-medium px-2 py-1 rounded">Out of stock</span>
-          )}
+  if (compact) {
+    return (
+      <Link href={"/product/" + product.id} className="group flex gap-4 p-3 rounded-xl hover:bg-white transition-colors">
+        <div className="relative w-20 h-20 rounded-lg overflow-hidden bg-zinc-100 shrink-0">
+          <Image src={product.image} alt={product.name} fill className="object-cover" sizes="80px" />
+        </div>
+        <div className="min-w-0">
+          <p className="font-medium text-sm truncate">{product.localName || product.name}</p>
+          <p className="text-sm text-[var(--muted)]">৳{price.toLocaleString()}</p>
         </div>
       </Link>
-      <div className="p-5">
-        <span className="text-xs font-medium text-green-600 dark:text-green-400 uppercase tracking-wide">
-          {product.category}
-        </span>
-        <Link href={`/product/${product.id}`}>
-          <h3 className="text-base font-semibold mt-1.5 text-zinc-900 dark:text-white group-hover:text-green-700 dark:group-hover:text-green-400 transition-colors line-clamp-2">
-            {title}
-          </h3>
-        </Link>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-2 line-clamp-2 leading-relaxed">
-          {product.description}
-        </p>
-        <div className="flex items-center justify-between mt-5 pt-4 border-t border-zinc-100 dark:border-zinc-800">
-          <span className="text-xl font-bold text-zinc-900 dark:text-white">
-            ৳{price.toLocaleString()}
-          </span>
-          <button
-            onClick={() => addToCart(product, selectedCity.id)}
-            disabled={product.stock === 0}
-            className="bg-green-600 hover:bg-green-700 disabled:bg-zinc-300 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-          >
-            {product.stock === 0 ? "Sold out" : "Add"}
+    );
+  }
+
+  return (
+    <div className="group bg-white rounded-2xl overflow-hidden border border-[var(--line)] hover:shadow-lg transition-shadow duration-300">
+      <Link href={"/product/" + product.id} className="block">
+        <div className="relative aspect-[4/5] overflow-hidden bg-zinc-100">
+          <Image src={product.image} alt={product.name} fill className="object-cover transition-transform duration-500 group-hover:scale-105" sizes="(max-width: 640px) 100vw, 33vw" />
+          {out && <div className="absolute inset-0 bg-black/40 flex items-center justify-center"><span className="text-white text-sm font-medium">Out of stock</span></div>}
+        </div>
+        <div className="p-5">
+          {product.category && <p className="text-xs uppercase tracking-wider text-[var(--muted)] mb-1">{product.category.name}</p>}
+          <h3 className="font-semibold text-lg leading-tight">{product.localName || product.name}</h3>
+          {product.localName && <p className="text-sm text-[var(--muted)]">({product.name})</p>}
+          <p className="mt-2 font-medium text-lg">৳{price.toLocaleString()}</p>
+        </div>
+      </Link>
+      {onAdd && (
+        <div className="px-5 pb-5">
+          <button onClick={onAdd} disabled={out || adding} className="w-full py-2.5 rounded-full bg-[var(--accent)] text-white text-sm font-medium disabled:opacity-40 hover:opacity-90 transition-opacity">
+            {adding ? "Adding…" : out ? "Sold out" : "Add to cart"}
           </button>
         </div>
-      </div>
+      )}
     </div>
   );
 }
