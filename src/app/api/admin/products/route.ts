@@ -6,7 +6,6 @@ import {
   updateProduct,
   deleteProduct,
 } from "@/lib/products";
-import { Product } from "@/data/products";
 
 async function isAuthenticated() {
   const cookieStore = await cookies();
@@ -30,6 +29,7 @@ export async function POST(request: Request) {
 
   const newProduct = await createProduct({
     name: body.name || "New Product",
+    localName: body.localName || null,
     description: body.description || "",
     basePrice: Number(body.basePrice) || 0,
     cityPrices: body.cityPrices || undefined,
@@ -54,6 +54,7 @@ export async function PUT(request: Request) {
 
   const updated = await updateProduct(body.id, {
     name: body.name,
+    localName: body.localName,
     description: body.description,
     basePrice: body.basePrice !== undefined ? Number(body.basePrice) : undefined,
     cityPrices: body.cityPrices,
