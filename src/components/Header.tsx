@@ -7,8 +7,8 @@ import { useCart } from "@/context/CartContext";
 
 export default function Header() {
   const router = useRouter();
-  const { items } = useCart();
-  const count = items.reduce((n, i) => n + i.quantity, 0);
+  const { cart } = useCart();
+  const count = cart.reduce((n: number, i: { quantity: number }) => n + i.quantity, 0);
 
   return (
     <header className="sticky top-0 z-50 backdrop-blur-md bg-[var(--background)]/80 border-b border-[var(--line)]">
