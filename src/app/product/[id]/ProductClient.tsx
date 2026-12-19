@@ -66,7 +66,7 @@ export default function ProductClient({ id }: { id: string }) {
       <Header />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <Link href="/" className="text-sm text-green-600 hover:underline mb-6 inline-block">
-          \u2190 Back to shop
+          ← Back to shop
         </Link>
 
         <div className="grid md:grid-cols-2 gap-10">
@@ -94,7 +94,7 @@ export default function ProductClient({ id }: { id: string }) {
             </p>
 
             <div className="mt-8">
-              <span className="text-3xl font-bold">\u09f3{price.toLocaleString()}</span>
+              <span className="text-3xl font-bold">৳{price.toLocaleString()}</span>
               <p className="text-sm text-zinc-500 mt-1">Price for {selectedCity.name}</p>
             </div>
 
