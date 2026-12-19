@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Product } from "@/data/products";
+import { Product, Category } from "@/data/products";
 
 interface Region {
   id: string;
@@ -12,6 +12,7 @@ interface Region {
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [regions, setRegions] = useState<Region[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Product | null>(null);
@@ -22,7 +23,7 @@ export default function ProductsPage() {
     description: "",
     basePrice: "",
     image: "",
-    category: "",
+    categoryId: "",
     stock: "",
   });
   const [availableIn, setAvailableIn] = useState<string[]>(["all"]);
@@ -38,17 +39,30 @@ export default function ProductsPage() {
         }
         return r.json();
       }),
+      fetch("/api/categories").then((r) => r.json()),
       fetch("/api/regions").then((r) => r.json()),
-    ]).then(([prods, regs]) => {
+    ]).then(([prods, cats, regs]) => {
       setProducts(prods);
+      setCategories(cats);
       setRegions(regs);
+      if (cats.length && !form.categoryId) {
+        setForm((f) => ({ ...f, categoryId: cats[0].id }));
+      }
     }).finally(() => setLoading(false));
   }, [router]);
 
   const resetForm = () => {
     setEditing(null);
     setShowForm(false);
-    setForm({ name: "", localName: "", description: "", basePrice: "", image: "", category: "", stock: "" });
+    setForm({
+      name: "",
+      localName: "",
+      description: "",
+      basePrice: "",
+      image: "",
+      categoryId: categories[0]?.id || "",
+      stock: "",
+    });
     setAvailableIn(["all"]);
     setCityPrices([]);
   };
@@ -73,7 +87,7 @@ export default function ProductsPage() {
       description: form.description,
       basePrice: Number(form.basePrice),
       image: form.image,
-      category: form.category,
+      categoryId: form.categoryId,
       stock: Number(form.stock),
       availableIn: availableIn.length ? availableIn : ["all"],
       cityPrices: pricesObj,
@@ -103,7 +117,7 @@ export default function ProductsPage() {
       description: p.description,
       basePrice: String(p.basePrice),
       image: p.image,
-      category: p.category,
+      categoryId: p.categoryId,
       stock: String(p.stock),
     });
     setAvailableIn(p.availableIn || ["all"]);
@@ -148,7 +162,12 @@ export default function ProductsPage() {
             <div className="grid md:grid-cols-3 gap-4">
               <input type="number" placeholder="Base Price (BDT)" value={form.basePrice} onChange={(e) => setForm({ ...form, basePrice: e.target.value })} className="px-3 py-2 border rounded dark:bg-zinc-800 dark:border-zinc-700" required />
               <input type="number" placeholder="Stock" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} className="px-3 py-2 border rounded dark:bg-zinc-800 dark:border-zinc-700" />
-              <input placeholder="Category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="px-3 py-2 border rounded dark:bg-zinc-800 dark:border-zinc-700" />
+              <select value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} className="px-3 py-2 border rounded dark:bg-zinc-800 dark:border-zinc-700" required>
+                <option value="">Select category</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
             </div>
             <input placeholder="Image URL" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} className="w-full px-3 py-2 border rounded dark:bg-zinc-800 dark:border-zinc-700" />
 
@@ -202,9 +221,9 @@ export default function ProductsPage() {
           <thead className="bg-zinc-50 dark:bg-zinc-800 border-b border-zinc-200 dark:border-zinc-700">
             <tr>
               <th className="text-left px-4 py-3 font-medium">Product</th>
+              <th className="text-left px-4 py-3 font-medium">Category</th>
               <th className="text-left px-4 py-3 font-medium">Price</th>
               <th className="text-left px-4 py-3 font-medium">Stock</th>
-              <th className="text-left px-4 py-3 font-medium">Available</th>
               <th className="text-right px-4 py-3 font-medium">Actions</th>
             </tr>
           </thead>
@@ -215,11 +234,11 @@ export default function ProductsPage() {
                   <div className="font-medium">{p.localName || p.name}</div>
                   {p.localName && <div className="text-xs text-zinc-500">({p.name})</div>}
                 </td>
-                <td className="px-4 py-3">\u09f3{p.basePrice.toLocaleString()}</td>
+                <td className="px-4 py-3 text-zinc-500">{p.category?.name || "—"}</td>
+                <td className="px-4 py-3">৳{p.basePrice.toLocaleString()}</td>
                 <td className="px-4 py-3">
                   <span className={p.stock < 5 ? "text-amber-600 font-medium" : ""}>{p.stock}</span>
                 </td>
-                <td className="px-4 py-3 text-xs text-zinc-500 max-w-xs truncate">{p.availableIn.join(", ")}</td>
                 <td className="px-4 py-3 text-right">
                   <button onClick={() => handleEdit(p)} className="text-blue-600 text-sm mr-3">Edit</button>
                   <button onClick={() => handleDelete(p.id)} className="text-red-600 text-sm">Delete</button>
