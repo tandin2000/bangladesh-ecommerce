@@ -27,6 +27,10 @@ export async function POST(request: Request) {
 
   const body = await request.json();
 
+  if (!body.categoryId) {
+    return NextResponse.json({ error: "categoryId required" }, { status: 400 });
+  }
+
   const newProduct = await createProduct({
     name: body.name || "New Product",
     localName: body.localName || null,
@@ -34,7 +38,7 @@ export async function POST(request: Request) {
     basePrice: Number(body.basePrice) || 0,
     cityPrices: body.cityPrices || undefined,
     image: body.image || "",
-    category: body.category || "Other",
+    categoryId: body.categoryId,
     stock: Number(body.stock) || 0,
     availableIn: body.availableIn || ["all"],
   });
@@ -59,7 +63,7 @@ export async function PUT(request: Request) {
     basePrice: body.basePrice !== undefined ? Number(body.basePrice) : undefined,
     cityPrices: body.cityPrices,
     image: body.image,
-    category: body.category,
+    categoryId: body.categoryId,
     stock: body.stock !== undefined ? Number(body.stock) : undefined,
     availableIn: body.availableIn,
   });
