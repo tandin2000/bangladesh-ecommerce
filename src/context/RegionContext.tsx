@@ -1,29 +1,62 @@
 "use client";
 
-import { createContext, useContext, useState, ReactNode } from "react";
-import { regions, Region, City } from "@/data/regions";
+import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+
+export interface City {
+  id: string;
+  name: string;
+  nameBn: string;
+  shippingCost: number;
+  deliveryDays: string;
+}
+
+export interface Region {
+  id: string;
+  name: string;
+  nameBn: string;
+  cities: City[];
+}
 
 interface LocationContextType {
-  selectedRegion: Region;
-  selectedCity: City;
+  regions: Region[];
+  selectedRegion: Region | null;
+  selectedCity: City | null;
   setSelectedRegion: (region: Region) => void;
   setSelectedCity: (city: City) => void;
+  loading: boolean;
 }
 
 const LocationContext = createContext<LocationContextType | undefined>(undefined);
 
 export function RegionProvider({ children }: { children: ReactNode }) {
-  const [selectedRegion, setSelectedRegionState] = useState<Region>(regions[0]);
-  const [selectedCity, setSelectedCity] = useState<City>(regions[0].cities[0]);
+  const [regions, setRegions] = useState<Region[]>([]);
+  const [selectedRegion, setSelectedRegionState] = useState<Region | null>(null);
+  const [selectedCity, setSelectedCity] = useState<City | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/regions")
+      .then((r) => r.json())
+      .then((data: Region[]) => {
+        setRegions(data);
+        if (data.length > 0) {
+          setSelectedRegionState(data[0]);
+          if (data[0].cities.length > 0) {
+            setSelectedCity(data[0].cities[0]);
+          }
+        }
+      })
+      .finally(() => setLoading(false));
+  }, []);
 
   const setSelectedRegion = (region: Region) => {
     setSelectedRegionState(region);
-    setSelectedCity(region.cities[0]); // Reset to first city in new region
+    setSelectedCity(region.cities[0] || null);
   };
 
   return (
     <LocationContext.Provider
-      value={{ selectedRegion, selectedCity, setSelectedRegion, setSelectedCity }}
+      value={{ regions, selectedRegion, selectedCity, setSelectedRegion, setSelectedCity, loading }}
     >
       {children}
     </LocationContext.Provider>
