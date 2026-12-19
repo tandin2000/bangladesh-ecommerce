@@ -1,3 +1,12 @@
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  sortOrder: number;
+  image?: string | null;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -6,7 +15,8 @@ export interface Product {
   basePrice: number;
   cityPrices?: Record<string, number>;
   image: string;
-  category: string;
+  categoryId: string;
+  category?: Category | null;
   stock: number;
   availableIn: string[];
 }
